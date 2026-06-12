@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { Lock, ArrowRight } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 const ResetPassword = () => {
   const { token } = useParams();
@@ -25,7 +26,7 @@ const ResetPassword = () => {
     setError('');
 
     try {
-      const res = await fetch('http://localhost:7000/api/user/reset-password', {
+      const res = await fetch(`${API_BASE_URL}/api/user/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, token, newPassword })

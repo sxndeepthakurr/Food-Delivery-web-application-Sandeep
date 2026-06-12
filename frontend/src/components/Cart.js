@@ -1,7 +1,7 @@
 import { X, Plus, Minus, Trash2, ShoppingCart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-
 import { useState } from 'react';
+import { API_BASE_URL } from '../config';
 
 const Cart = ({ cart, isOpen, onClose, removeFromCart, updateQuantity, clearCart }) => {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ const Cart = ({ cart, isOpen, onClose, removeFromCart, updateQuantity, clearCart
         quantity: item.quantity
       }));
 
-      const response = await fetch("http://localhost:7000/api/order/place", {
+      const response = await fetch(`${API_BASE_URL}/api/order/place`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

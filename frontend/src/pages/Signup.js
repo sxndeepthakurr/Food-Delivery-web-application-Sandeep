@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 function Signup() {
   const [name, setName] = useState("");
@@ -13,7 +14,7 @@ function Signup() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:7000/api/user/signup", {
+      const response = await fetch(`${API_BASE_URL}/api/user/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

@@ -1,9 +1,9 @@
 
-const app=require("./src/app");
-
 require("dotenv").config();
 
-const PORT=7000;
+const app=require("./src/app");
+
+const PORT=process.env.PORT || 7000;
 const connectDB=require("./src/config/db");
 
 //connect database

@@ -57,7 +57,7 @@ const login = async (req, res) => {
 
         const token = jwt.sign(
             { id: user._id ,role: user.role, name: user.name },
-            "secretkey",   
+            process.env.JWT_SECRET || "secretkey",   
             { expiresIn: "1d" }
         );
 
@@ -98,7 +98,7 @@ const forgotPassword = async (req, res) => {
         await user.save();
 
         // Create reset URL
-        const resetUrl = `http://localhost:3000/reset-password/${resetToken}?email=${email}`;
+        const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password/${resetToken}?email=${email}`;
         let emailSent = false;
         let previewUrl = null;
 
@@ -292,7 +292,7 @@ const updateProfile = async (req, res) => {
 
         const token = jwt.sign(
             { id: user._id, role: user.role, name: user.name },
-            "secretkey",
+            process.env.JWT_SECRET || "secretkey",
             { expiresIn: "1d" }
         );
 

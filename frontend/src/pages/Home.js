@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import FoodCard from "../components/foodCard";
 import Cart from "../components/Cart";
+import { API_BASE_URL } from "../config";
 
 function Home({ cart, addToCart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, clearCart }) {
   const [foods, setFoods] = useState([]);
@@ -13,7 +14,7 @@ function Home({ cart, addToCart, isCartOpen, setIsCartOpen, removeFromCart, upda
 
   async function getFood() {
     try {
-      const response = await fetch("http://localhost:7000/api/food");
+      const response = await fetch(`${API_BASE_URL}/api/food`);
       const data = await response.json();
       setFoods(data.data || []);
     } catch (error) {

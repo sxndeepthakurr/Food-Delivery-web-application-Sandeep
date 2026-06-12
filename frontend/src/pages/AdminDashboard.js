@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Package, LayoutDashboard, CheckCircle, Store, Phone, MapPin } from 'lucide-react';
+import { API_BASE_URL } from "../config";
 
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("inventory"); // "inventory", "orders", or "restaurants"
@@ -41,7 +42,7 @@ function AdminDashboard() {
   const getFood = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:7000/api/food");
+      const response = await fetch(`${API_BASE_URL}/api/food`);
       const data = await response.json();
       setFoods(data.data || []);
     } catch (error) {
@@ -54,7 +55,7 @@ function AdminDashboard() {
   const getRestaurantsList = async () => {
     try {
       setRestaurantsLoading(true);
-      const response = await fetch("http://localhost:7000/api/restaurant");
+      const response = await fetch(`${API_BASE_URL}/api/restaurant`);
       const data = await response.json();
       setRestaurants(data.data || []);
     } catch (error) {
@@ -68,7 +69,7 @@ function AdminDashboard() {
     try {
       setOrdersLoading(true);
       const token = localStorage.getItem("token");
-      const response = await fetch("http://localhost:7000/api/order/all", {
+      const response = await fetch(`${API_BASE_URL}/api/order/all`, {
         headers: { "Authorization": `Bearer ${token}` }
       });
       const data = await response.json();
@@ -83,7 +84,7 @@ function AdminDashboard() {
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`http://localhost:7000/api/order/update-status/${orderId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/order/update-status/${orderId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -108,7 +109,7 @@ function AdminDashboard() {
 
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`http://localhost:7000/api/food/delete/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/food/delete/${id}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -136,7 +137,7 @@ function AdminDashboard() {
         isAvailable: true
       };
 
-      const response = await fetch("http://localhost:7000/api/food/add", {
+      const response = await fetch(`${API_BASE_URL}/api/food/add`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -178,7 +179,7 @@ function AdminDashboard() {
         }
       };
 
-      const response = await fetch("http://localhost:7000/api/restaurant", {
+      const response = await fetch(`${API_BASE_URL}/api/restaurant`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -208,7 +209,7 @@ function AdminDashboard() {
 
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`http://localhost:7000/api/restaurant/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/restaurant/${id}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
       });

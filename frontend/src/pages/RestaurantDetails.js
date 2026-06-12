@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Star, Clock, MapPin, ArrowLeft, Heart } from "lucide-react";
 import FoodCard from "../components/foodCard";
+import { API_BASE_URL } from "../config";
 
 function RestaurantDetails({ addToCart }) {
   const { id } = useParams();
@@ -15,7 +16,7 @@ function RestaurantDetails({ addToCart }) {
   useEffect(() => {
     async function fetchDetails() {
       try {
-        const res = await fetch(`http://localhost:7000/api/restaurant/${id}`);
+        const res = await fetch(`${API_BASE_URL}/api/restaurant/${id}`);
         const result = await res.json();
         setData(result.data || null);
       } catch (err) {

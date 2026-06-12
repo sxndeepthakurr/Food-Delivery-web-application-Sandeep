@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, LogOut, LayoutDashboard, User } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 const Navbar = ({ cartCount, onCartClick, userRole, user }) => {
   const navigate = useNavigate();
@@ -7,7 +8,7 @@ const Navbar = ({ cartCount, onCartClick, userRole, user }) => {
 
   const handleLogout = async () => {
     try {
-      await fetch('http://localhost:7000/api/user/logout', { method: 'POST' });
+      await fetch(`${API_BASE_URL}/api/user/logout`, { method: 'POST' });
     } catch (err) {
       console.log('Error logging out:', err);
     }

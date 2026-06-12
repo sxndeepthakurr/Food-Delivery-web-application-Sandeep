@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Search, Star, Clock, Navigation, SlidersHorizontal } from "lucide-react";
+import { API_BASE_URL } from "../config";
 
 // Haversine formula to calculate distance in km
 function calculateDistance(lat1, lon1, lat2, lon2) {
@@ -37,7 +38,7 @@ function Restaurants() {
   useEffect(() => {
     async function fetchRestaurants() {
       try {
-        const res = await fetch("http://localhost:7000/api/restaurant");
+        const res = await fetch(`${API_BASE_URL}/api/restaurant`);
         const data = await res.json();
         setRestaurants(data.data || []);
       } catch (err) {

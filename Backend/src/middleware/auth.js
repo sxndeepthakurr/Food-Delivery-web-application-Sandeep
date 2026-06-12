@@ -15,7 +15,7 @@ const auth=(req,res,next)=>{
             cleanToken = token.split(" ")[1];
         }
 
-        const decoded=jwt.verify(cleanToken,"secretkey");
+        const decoded=jwt.verify(cleanToken,process.env.JWT_SECRET || "secretkey");
 
         req.user=decoded;
 

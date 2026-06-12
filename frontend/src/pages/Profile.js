@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { User, Mail, Shield, Key, ShoppingBag, LogOut, Lock, AlertCircle, CheckCircle, ArrowRight } from "lucide-react";
+import { API_BASE_URL } from "../config";
 
 function Profile() {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ function Profile() {
   const fetchProfile = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:7000/api/user/profile", {
+      const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -60,7 +61,7 @@ function Profile() {
     setProfileMsg({ type: "", text: "" });
 
     try {
-      const response = await fetch("http://localhost:7000/api/user/profile", {
+      const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -99,7 +100,7 @@ function Profile() {
     }
 
     try {
-      const response = await fetch("http://localhost:7000/api/user/profile", {
+      const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

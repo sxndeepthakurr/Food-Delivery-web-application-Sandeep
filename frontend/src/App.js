@@ -11,6 +11,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Restaurants from "./pages/Restaurants";
 import RestaurantDetails from "./pages/RestaurantDetails";
 import Profile from "./pages/Profile";
+import { API_BASE_URL } from "./config";
 
 function App() {
   const [cart, setCart] = useState(() => {
@@ -58,7 +59,7 @@ function App() {
 
     const fetchProfile = async () => {
       try {
-        const response = await fetch("http://localhost:7000/api/user/profile", {
+        const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
