@@ -1,4 +1,4 @@
-function FoodCard({ food, addToCart }) {
+function FoodCard({ food, addToCart, onViewDetail }) {
   return (
     <div className="glass" style={{
       borderRadius: 'var(--radius-lg)',
@@ -7,7 +7,10 @@ function FoodCard({ food, addToCart }) {
       display: 'flex',
       flexDirection: 'column',
       height: '100%',
-    }} onMouseEnter={(e) => {
+      cursor: onViewDetail ? 'pointer' : 'default'
+    }} 
+    onClick={() => onViewDetail && onViewDetail(food)}
+    onMouseEnter={(e) => {
       e.currentTarget.style.transform = 'translateY(-4px)';
       e.currentTarget.style.boxShadow = 'var(--shadow-lg)';
     }} onMouseLeave={(e) => {
@@ -37,7 +40,7 @@ function FoodCard({ food, addToCart }) {
           <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-dark)' }}>
             ₹{food.price}
           </p>
-          <button className="btn" onClick={() => addToCart(food)}>
+          <button className="btn" onClick={(e) => { e.stopPropagation(); addToCart(food); }}>
             Add to Cart
           </button>
         </div>

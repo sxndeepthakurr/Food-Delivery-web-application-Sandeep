@@ -11,6 +11,8 @@ import ResetPassword from "./pages/ResetPassword";
 import Restaurants from "./pages/Restaurants";
 import RestaurantDetails from "./pages/RestaurantDetails";
 import Profile from "./pages/Profile";
+import AIAssistant from "./components/AIAssistant";
+import FoodDetailsModal from "./components/FoodDetailsModal";
 import { API_BASE_URL } from "./config";
 
 function App() {
@@ -20,6 +22,7 @@ function App() {
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [activeDetailFood, setActiveDetailFood] = useState(null);
 
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
@@ -140,7 +143,7 @@ function App() {
       
       <main style={{ flex: 1, padding: '2rem 0' }}>
         <Routes>
-          <Route path="/" element={<Home cart={cart} addToCart={addToCart} isCartOpen={isCartOpen} setIsCartOpen={setIsCartOpen} removeFromCart={removeFromCart} updateQuantity={updateQuantity} clearCart={clearCart} />} />
+          <Route path="/" element={<Home cart={cart} addToCart={addToCart} isCartOpen={isCartOpen} setIsCartOpen={setIsCartOpen} removeFromCart={removeFromCart} updateQuantity={updateQuantity} clearCart={clearCart} onViewDetail={setActiveDetailFood} />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/orders" element={
@@ -161,10 +164,19 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/restaurants" element={<Restaurants />} />
-          <Route path="/restaurant/:id" element={<RestaurantDetails addToCart={addToCart} />} />
+          <Route path="/restaurant/:id" element={<RestaurantDetails addToCart={addToCart} onViewDetail={setActiveDetailFood} />} />
         </Routes>
       </main>
 
+      <AIAssistant addToCart={addToCart} onViewDetail={setActiveDetailFood} />
+
+      {activeDetailFood && (
+        <FoodDetailsModal 
+          food={activeDetailFood} 
+          onClose={() => setActiveDetailFood(null)} 
+          addToCart={addToCart} 
+        />
+      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import FoodCard from "../components/foodCard";
 import Cart from "../components/Cart";
 import { API_BASE_URL } from "../config";
 
-function Home({ cart, addToCart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, clearCart }) {
+function Home({ cart, addToCart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, clearCart, onViewDetail }) {
   const [foods, setFoods] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -83,6 +83,7 @@ function Home({ cart, addToCart, isCartOpen, setIsCartOpen, removeFromCart, upda
               key={food._id}
               food={food}
               addToCart={addToCart}
+              onViewDetail={onViewDetail}
             />
           ))}
         </div>

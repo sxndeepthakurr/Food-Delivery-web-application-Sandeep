@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Package, LayoutDashboard, CheckCircle, Store, Phone, MapPin } from 'lucide-react';
+import { Plus, Trash2, Package, LayoutDashboard, CheckCircle, Store, Phone, MapPin, Pencil } from 'lucide-react';
 import { API_BASE_URL } from "../config";
 
 function AdminDashboard() {
@@ -26,6 +26,10 @@ function AdminDashboard() {
   // Orders state
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+
+  // Edit Food state
+  const [isEditing, setIsEditing] = useState(false);
+  const [editFood, setEditFood] = useState(null);
 
   // Focus effect based on tab
   useEffect(() => {
@@ -159,6 +163,45 @@ function AdminDashboard() {
     } catch (error) {
       console.log(error);
       alert("Error adding food");
+    }
+  };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem("token");
+      const submitData = {
+        name: editFood.name,
+        price: Number(editFood.price),
+        category: editFood.category,
+        image: editFood.image,
+        description: editFood.description,
+        restaurant: editFood.restaurant?._id || editFood.restaurant || null,
+        isAvailable: editFood.isAvailable !== false
+      };
+
+      const response = await fetch(`${API_BASE_URL}/api/food/update/${editFood._id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify(submitData)
+      });
+      
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Food updated successfully");
+        setIsEditing(false);
+        setEditFood(null);
+        getFood(); // Refresh
+      } else {
+        alert(data.message || "Failed to update food");
+      }
+    } catch (error) {
+      console.log(error);
+      alert("Error updating food");
     }
   };
 
@@ -374,6 +417,9 @@ function AdminDashboard() {
                         ₹{food.price}
                       </td>
                       <td style={{ padding: '1rem', textAlign: 'right' }}>
+                        <button onClick={() => { setEditFood(food); setIsEditing(true); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--primary)', padding: '0.5rem', marginRight: '0.5rem' }} title="Edit">
+                          <Pencil size={20} />
+                        </button>
                         <button onClick={() => handleDelete(food._id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', padding: '0.5rem' }} title="Delete">
                           <Trash2 size={20} />
                         </button>
@@ -572,6 +618,84 @@ function AdminDashboard() {
         </>
       )}
 
+      {isEditing && editFood && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', 
+          backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', 
+          justifyContent: 'center', zIndex: 1200, padding: '1.5rem'
+        }} onClick={(e) => { if (e.target === e.currentTarget) { setIsEditing(false); setEditFood(null); } }}>
+          <div className="glass" style={{ 
+            width: '100%', maxWidth: '550px', backgroundColor: 'var(--white)', 
+            borderRadius: 'var(--radius-lg)', padding: '2rem', boxShadow: 'var(--shadow-lg)'
+          }}>
+            <h3 style={{ marginTop: 0, color: 'var(--primary)', marginBottom: '1.5rem' }}>Edit Dish Details</h3>
+            <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="grid sm:grid-cols-2">
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Name</label>
+                  <input className="input-field" type="text" value={editFood.name} onChange={e => setEditFood({...editFood, name: e.target.value})} required />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Price (₹)</label>
+                  <input className="input-field" type="number" value={editFood.price} onChange={e => setEditFood({...editFood, price: e.target.value})} required />
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2">
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Category</label>
+                  <input className="input-field" type="text" value={editFood.category} onChange={e => setEditFood({...editFood, category: e.target.value})} required />
+                </div>
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Image URL</label>
+                  <input className="input-field" type="text" value={editFood.image} onChange={e => setEditFood({...editFood, image: e.target.value})} required />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Description</label>
+                <textarea className="input-field" value={editFood.description || ""} onChange={e => setEditFood({...editFood, description: e.target.value})} rows="3"></textarea>
+              </div>
+
+              <div className="grid sm:grid-cols-2">
+                <div>
+                  <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Restaurant</label>
+                  <select 
+                    className="input-field" 
+                    value={editFood.restaurant?._id || editFood.restaurant || ""} 
+                    onChange={e => setEditFood({...editFood, restaurant: e.target.value})}
+                    required
+                  >
+                    <option value="">-- Select Restaurant --</option>
+                    {restaurants.map(r => (
+                      <option key={r._id} value={r._id}>{r.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', paddingTop: '1.75rem' }}>
+                  <input 
+                    type="checkbox" 
+                    id="isAvailableEdit"
+                    checked={editFood.isAvailable !== false} 
+                    onChange={e => setEditFood({...editFood, isAvailable: e.target.checked})}
+                    style={{ width: '20px', height: '20px', cursor: 'pointer' }}
+                  />
+                  <label htmlFor="isAvailableEdit" style={{ fontWeight: 500, cursor: 'pointer' }}>Available for Order</label>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
+                <button type="button" className="btn btn-outline" onClick={() => { setIsEditing(false); setEditFood(null); }}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn">
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

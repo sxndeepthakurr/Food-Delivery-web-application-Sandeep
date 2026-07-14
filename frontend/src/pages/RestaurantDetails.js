@@ -4,7 +4,7 @@ import { Star, Clock, MapPin, ArrowLeft, Heart } from "lucide-react";
 import FoodCard from "../components/foodCard";
 import { API_BASE_URL } from "../config";
 
-function RestaurantDetails({ addToCart }) {
+function RestaurantDetails({ addToCart, onViewDetail }) {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -198,6 +198,7 @@ function RestaurantDetails({ addToCart }) {
               key={food._id}
               food={food}
               addToCart={addToCart}
+              onViewDetail={onViewDetail}
             />
           ))}
         </div>

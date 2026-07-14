@@ -34,7 +34,7 @@ const addFood = async (req, res) => {
 //get food 
 const getFood = async (req, res) => {
     try {
-        const foods = await Food.find();
+        const foods = await Food.find().populate("restaurant");
        return res.status(201).json({
             success: true,
             data: foods
