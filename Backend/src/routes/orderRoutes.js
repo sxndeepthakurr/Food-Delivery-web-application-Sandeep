@@ -4,11 +4,13 @@ const router=express.Router();
 const auth=require("../middleware/auth");
 const isAdmin=require("../middleware/isAdmin");
 
-const {placeOrder,getMyOrder,getAllorders, updateOrderStatus}=require("../controllers/orderController");
+const {placeOrder,getMyOrder,getAllorders, updateOrderStatus, verifyPayment}=require("../controllers/orderController");
 
 
 //place order(only logged-in users )
 router.post("/place",auth,placeOrder);
+
+router.post("/verify-payment",auth,verifyPayment);
 
 router.get("/",auth,getMyOrder);
 

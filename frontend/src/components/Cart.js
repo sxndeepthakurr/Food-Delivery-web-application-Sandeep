@@ -3,6 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { API_BASE_URL } from '../config';
 
+const loadRazorpayScript = () => {
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+};
+
 const Cart = ({ cart, isOpen, onClose, removeFromCart, updateQuantity, clearCart }) => {
   const navigate = useNavigate();
   const token = localStorage.getItem('token');
@@ -47,14 +62,134 @@ const Cart = ({ cart, isOpen, onClose, removeFromCart, updateQuantity, clearCart
       const data = await response.json();
       
       if (response.ok) {
-        alert("Order Placed Successfully!");
-        setIsCheckout(false);
-        setAddress('');
-        setContactNumber('');
-        setPaymentMethod('CASH');
-        clearCart();
-        onClose();
-        navigate('/orders');
+        if (data.razorpayOrder) {
+          if (data.razorpayOrder.isMock) {
+            const simulateSuccess = window.confirm(
+              "--- RAZORPAY SANDBOX MODE ---\n\n" +
+              "You are using default/placeholder Razorpay keys in your Backend .env file.\n\n" +
+              "Do you want to simulate a SUCCESSFUL online payment?\n\n" +
+              "• Click OK to simulate a successful transaction.\n" +
+              "• Click Cancel to simulate a payment failure."
+            );
+
+            const mockPaymentId = `pay_mock_${Math.random().toString(36).substring(2, 11)}`;
+            const payload = {
+              orderId: data.data._id,
+              razorpayOrderId: data.razorpayOrder.id,
+              razorpayPaymentId: mockPaymentId,
+              razorpaySignature: simulateSuccess ? "mock_signature_success" : "mock_signature_fail"
+            };
+
+            try {
+              const verifyRes = await fetch(`${API_BASE_URL}/api/order/verify-payment`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+              });
+
+              const verifyData = await verifyRes.json();
+              if (verifyRes.ok) {
+                alert("Simulated Payment Successful! Order placed successfully.");
+                setIsCheckout(false);
+                setAddress('');
+                setContactNumber('');
+                setPaymentMethod('CASH');
+                clearCart();
+                onClose();
+                navigate('/orders');
+              } else {
+                alert(verifyData.message || "Simulated payment verification failed.");
+                navigate('/orders');
+              }
+            } catch (err) {
+              console.error("Mock verification error:", err);
+              alert("Error verifying simulated payment");
+              navigate('/orders');
+            }
+            return;
+          }
+
+          const resScript = await loadRazorpayScript();
+          if (!resScript) {
+            alert("Razorpay SDK failed to load. Are you online?");
+            return;
+          }
+
+          let userName = "Customer";
+          if (token) {
+            try {
+              const payload = JSON.parse(atob(token.split('.')[1]));
+              userName = payload.name || "Customer";
+            } catch (e) {}
+          }
+
+          const options = {
+            key: data.razorpayOrder.key_id || "rzp_test_placeholderKey",
+            amount: data.razorpayOrder.amount,
+            currency: data.razorpayOrder.currency,
+            name: "FoodExpress",
+            description: "Complete payment for your food order",
+            order_id: data.razorpayOrder.id,
+            handler: async function (rzpResponse) {
+              try {
+                const verifyRes = await fetch(`${API_BASE_URL}/api/order/verify-payment`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                  },
+                  body: JSON.stringify({
+                    orderId: data.data._id,
+                    razorpayPaymentId: rzpResponse.razorpay_payment_id,
+                    razorpayOrderId: rzpResponse.razorpay_order_id,
+                    razorpaySignature: rzpResponse.razorpay_signature
+                  })
+                });
+
+                const verifyData = await verifyRes.json();
+                if (verifyRes.ok) {
+                  alert("Order Placed and Paid Successfully!");
+                  setIsCheckout(false);
+                  setAddress('');
+                  setContactNumber('');
+                  setPaymentMethod('CASH');
+                  clearCart();
+                  onClose();
+                  navigate('/orders');
+                } else {
+                  alert(verifyData.message || "Payment verification failed. Please contact support.");
+                  navigate('/orders');
+                }
+              } catch (err) {
+                console.error("Verification error:", err);
+                alert("Error during payment verification");
+                navigate('/orders');
+              }
+            },
+            prefill: {
+              name: userName,
+              contact: contactNumber
+            },
+            theme: {
+              color: "#f97316"
+            }
+          };
+
+          const paymentObject = new window.Razorpay(options);
+          paymentObject.open();
+        } else {
+          alert("Order Placed Successfully!");
+          setIsCheckout(false);
+          setAddress('');
+          setContactNumber('');
+          setPaymentMethod('CASH');
+          clearCart();
+          onClose();
+          navigate('/orders');
+        }
       } else {
         alert(data.message || "Failed to place order.");
       }
@@ -139,6 +274,7 @@ const Cart = ({ cart, isOpen, onClose, removeFromCart, updateQuantity, clearCart
                 >
                   <option value="CASH">Cash on Delivery (COD)</option>
                   <option value="CARD">Simulate Credit/Debit Card</option>
+                  <option value="RAZORPAY">Razorpay Online Payment</option>
                 </select>
               </div>
 

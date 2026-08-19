@@ -31,7 +31,24 @@ const orderSchema=new mongoose.Schema({
     deliveryDetails: {
         address: { type: String, required: false },
         contactNumber: { type: String, required: false },
-        paymentMethod: { type: String, enum: ["CARD", "CASH"], default: "CASH" }
+        paymentMethod: { type: String, enum: ["CARD", "CASH", "RAZORPAY"], default: "CASH" }
+    },
+    paymentStatus: {
+        type: String,
+        enum: ["pending", "paid", "failed"],
+        default: "pending"
+    },
+    razorpayOrderId: {
+        type: String,
+        required: false
+    },
+    razorpayPaymentId: {
+        type: String,
+        required: false
+    },
+    razorpaySignature: {
+        type: String,
+        required: false
     }
 },{timestamps:true});
 

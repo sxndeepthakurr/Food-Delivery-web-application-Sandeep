@@ -133,7 +133,14 @@ function App() {
   const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      {/* Running Glassmorphism Background Blobs */}
+      <div className="glass-bg-container">
+        <div className="glass-blob glass-blob-1"></div>
+        <div className="glass-blob glass-blob-2"></div>
+        <div className="glass-blob glass-blob-3"></div>
+        <div className="glass-blob glass-blob-4"></div>
+      </div>
       <Navbar 
         cartCount={cartItemCount} 
         onCartClick={() => setIsCartOpen(!isCartOpen)}

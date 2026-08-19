@@ -57,7 +57,7 @@ function Orders() {
                     <span>{new Date(order.createdAt).toLocaleString()}</span>
                   </div>
                 </div>
-                <div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <span style={{
                     display: 'inline-block',
                     padding: '0.25rem 0.75rem',
@@ -70,6 +70,20 @@ function Orders() {
                   }}>
                     {order.status}
                   </span>
+                  {order.deliveryDetails?.paymentMethod === 'RAZORPAY' && (
+                    <span style={{
+                      display: 'inline-block',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '1rem',
+                      fontSize: '0.875rem',
+                      fontWeight: 600,
+                      backgroundColor: order.paymentStatus === 'paid' ? '#dcfce7' : order.paymentStatus === 'failed' ? '#fee2e2' : '#ffedd5',
+                      color: order.paymentStatus === 'paid' ? '#166534' : order.paymentStatus === 'failed' ? '#991b1b' : '#9a3412',
+                      textTransform: 'capitalize'
+                    }}>
+                      {order.paymentStatus || 'pending'}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -153,7 +167,16 @@ function Orders() {
                   <p style={{ margin: '0 0 0.5rem 0', fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.9rem' }}>Delivery Information</p>
                   {order.deliveryDetails.address && <p style={{ margin: '0 0 0.25rem 0' }}><b>Address:</b> {order.deliveryDetails.address}</p>}
                   {order.deliveryDetails.contactNumber && <p style={{ margin: '0 0 0.25rem 0' }}><b>Contact:</b> {order.deliveryDetails.contactNumber}</p>}
-                  {order.deliveryDetails.paymentMethod && <p style={{ margin: 0 }}><b>Payment Mode:</b> {order.deliveryDetails.paymentMethod === 'CARD' ? 'Simulated Credit Card' : 'Cash on Delivery (COD)'}</p>}
+                  {order.deliveryDetails.paymentMethod && (
+                    <p style={{ margin: 0 }}>
+                      <b>Payment Mode:</b>{" "}
+                      {order.deliveryDetails.paymentMethod === 'CARD'
+                        ? 'Simulated Credit Card'
+                        : order.deliveryDetails.paymentMethod === 'RAZORPAY'
+                        ? `Razorpay Online Payment (${order.paymentStatus || 'pending'})`
+                        : 'Cash on Delivery (COD)'}
+                    </p>
+                  )}
                 </div>
               )}
 

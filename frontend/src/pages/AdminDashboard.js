@@ -452,6 +452,21 @@ function AdminDashboard() {
                     <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--text-light)' }}>
                       Customer: <span style={{ color: 'var(--text-dark)', fontWeight: 500 }}>{order.user?.name || "Unknown"}</span> ({order.user?.email || "N/A"})
                     </p>
+                    <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: 'var(--text-light)', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <span>Payment: <b>{order.deliveryDetails?.paymentMethod === 'RAZORPAY' ? 'Razorpay Online' : order.deliveryDetails?.paymentMethod === 'CARD' ? 'Simulated Card' : 'Cash on Delivery'}</b></span>
+                      <span style={{
+                        display: 'inline-block',
+                        padding: '0.15rem 0.5rem',
+                        borderRadius: '1rem',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        backgroundColor: order.paymentStatus === 'paid' ? '#dcfce7' : order.paymentStatus === 'failed' ? '#fee2e2' : '#ffedd5',
+                        color: order.paymentStatus === 'paid' ? '#166534' : order.paymentStatus === 'failed' ? '#991b1b' : '#9a3412',
+                        textTransform: 'capitalize'
+                      }}>
+                        {order.paymentStatus || 'pending'}
+                      </span>
+                    </p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <p style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--primary)' }}>₹{order.totalAmount}</p>
